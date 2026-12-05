@@ -316,22 +316,28 @@ function Get-FanState {
         [Parameter(Mandatory)]
         [System.Management.ManagementObject]$Gaming,
 
-        [string]$Mode = 'Not independently verified'
+        # The firmware exposes no mode readback, so Mode is shown only after
+        # this script has just requested one.
+        [string]$Mode
     )
 
-    return [pscustomobject]@{
-        Mode       = $Mode
-        CPUPercent = Get-FanTarget -Gaming $Gaming -Selector 0x01
-        GPUPercent = Get-FanTarget -Gaming $Gaming -Selector 0x04
-        CPURPM     = Get-SensorValue `
-            -Gaming $Gaming -Selector 0x0201 -Mask 0xFFFF
-        GPURPM     = Get-SensorValue `
-            -Gaming $Gaming -Selector 0x0601 -Mask 0xFFFF
-        CPUTempC   = Get-SensorValue `
-            -Gaming $Gaming -Selector 0x0101 -Mask 0xFF
-        GPUTempC   = Get-SensorValue `
-            -Gaming $Gaming -Selector 0x0A01 -Mask 0xFF
+    $state = [ordered]@{}
+    if ($Mode) {
+        $state.Mode = $Mode
     }
+
+    $state.CPUPercent = Get-FanTarget -Gaming $Gaming -Selector 0x01
+    $state.GPUPercent = Get-FanTarget -Gaming $Gaming -Selector 0x04
+    $state.CPURPM = Get-SensorValue `
+        -Gaming $Gaming -Selector 0x0201 -Mask 0xFFFF
+    $state.GPURPM = Get-SensorValue `
+        -Gaming $Gaming -Selector 0x0601 -Mask 0xFFFF
+    $state.CPUTempC = Get-SensorValue `
+        -Gaming $Gaming -Selector 0x0101 -Mask 0xFF
+    $state.GPUTempC = Get-SensorValue `
+        -Gaming $Gaming -Selector 0x0A01 -Mask 0xFF
+
+    return [pscustomobject]$state
 }
 
 function ConvertTo-Percentage {
