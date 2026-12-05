@@ -44,9 +44,9 @@ The installer:
 - Copies protected binaries to `%ProgramFiles%\AcerControl`.
 - Creates a shared local API token at `%ProgramData%\AcerControl\api-token`.
 - Creates settings under `HKLM\SOFTWARE\AcerControl\Service`.
-- Registers `AcerControlService` as a delayed automatic `LocalSystem` service.
+- Registers `AcerControlService` as an automatic (not delayed) `LocalSystem` service, so saved settings are restored shortly after boot.
 - Configures service restart-on-failure actions.
-- Waits up to 60 seconds for the Acer firmware interface to become ready.
+- Waits up to 130 seconds for the Acer firmware interface to become ready. At startup the service itself retries every 5 seconds for about 2 minutes before reporting a degraded state.
 - Sets fan mode to Auto when no managed fan preference already exists.
 
 The service listens only on `127.0.0.1:46934`. It creates no firewall rule and accepts no CORS/browser-origin requests.

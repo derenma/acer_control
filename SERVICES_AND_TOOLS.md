@@ -58,7 +58,7 @@ Disabling or deleting only the service registry keys is not durable removal. Sig
 
 No Acer-related entries were found in the inspected `Run`, `RunOnce`, Explorer policy-run, Active Setup, Winlogon, Session Manager, shell delayed-load, or WMI permanent-event-consumer locations. The current-user Startup shortcut installed by `nitrosense-key-task-manager.ps1` starts only the key-remapping script and contains no service creation, configuration, or start command.
 
-The repository's `AcerControlService` is separate from these stock components. Its installer deliberately registers it as a delayed automatic `LocalSystem` service so it can restore managed fan, keyboard, and performance-profile settings at startup. It does not depend on the stock Acer scheduled tasks or software-component packages.
+The repository's `AcerControlService` is separate from these stock components. Its installer deliberately registers it as an automatic (not delayed) `LocalSystem` service so it can restore managed fan, keyboard, and performance-profile settings at startup. It does not depend on the stock Acer scheduled tasks or software-component packages.
 
 ## Dependency Legend
 

@@ -149,7 +149,7 @@ if ($null -eq $existingService) {
     Invoke-Sc @(
         'create', $serviceName,
         'binPath=', "`"$executablePath`"",
-        'start=', 'delayed-auto',
+        'start=', 'auto',
         'obj=', 'LocalSystem',
         'DisplayName=', 'Acer Control Service'
     )
@@ -158,7 +158,7 @@ else {
     Invoke-Sc @(
         'config', $serviceName,
         'binPath=', "`"$executablePath`"",
-        'start=', 'delayed-auto',
+        'start=', 'auto',
         'obj=', 'LocalSystem',
         'DisplayName=', 'Acer Control Service'
     )
@@ -180,7 +180,7 @@ $service = Get-Service -Name $serviceName
 $service.WaitForStatus('Running', [TimeSpan]::FromSeconds(30))
 
 $port = (Get-ItemProperty 'HKLM:\SOFTWARE\AcerControl\Service').ApiPort
-$deadline = [DateTime]::UtcNow.AddSeconds(60)
+$deadline = [DateTime]::UtcNow.AddSeconds(130)
 $health = $null
 do {
     try {
@@ -203,7 +203,7 @@ do {
         else {
             "Last health status: $($health.status). $($health.message)"
         }
-        throw "The service started, but the Acer firmware interface was not ready within 60 seconds. $lastStatus"
+        throw "The service started, but the Acer firmware interface was not ready within 130 seconds. $lastStatus"
     }
 
     Start-Sleep -Milliseconds 500

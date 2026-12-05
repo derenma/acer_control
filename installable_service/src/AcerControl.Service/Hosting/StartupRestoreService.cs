@@ -11,7 +11,9 @@ public sealed class StartupRestoreService(
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        const int attempts = 6;
+        // The service starts with the regular automatic services, so the Acer
+        // firmware interface may not be ready yet. Retry for about two minutes.
+        const int attempts = 24;
         for (var attempt = 1; attempt <= attempts; attempt++)
         {
             try
