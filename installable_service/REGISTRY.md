@@ -67,7 +67,7 @@ The project configures the following principal values. The image path is stored 
 |---|---|---|
 | `Type` | `REG_DWORD` | `0x10` (`16`), Win32 own-process service |
 | `Start` | `REG_DWORD` | `2`, automatic start |
-| `DelayedAutoStart` | `REG_DWORD` | `0` or absent, delayed automatic start disabled |
+| `DelayedAutoStart` | `REG_DWORD` | `0` or absent by default (fast startup); `1` when installed with `-DelayedStart` |
 | `ErrorControl` | `REG_DWORD` | `1`, normal error handling |
 | `ImagePath` | `REG_EXPAND_SZ` | `"%ProgramFiles%\AcerControl\AcerControlService.exe"` |
 | `DisplayName` | `REG_SZ` | `Acer Control Service` |

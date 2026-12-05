@@ -9,7 +9,12 @@ PowerShell compatibility:
 param(
     [string]$PublishPath = (
         Join-Path $PSScriptRoot '..\artifacts\publish\AcerControlService'
-    )
+    ),
+
+    # Register the service as Automatic (Delayed Start) instead of Automatic.
+    # Settings are then restored about two minutes after boot. Use this on
+    # systems where the Acer firmware interface is not ready early in boot.
+    [switch]$DelayedStart
 )
 
 $ErrorActionPreference = 'Stop'
@@ -145,11 +150,12 @@ Set-PathAcl -Path $dataPath -UsersCanRead
 Initialize-Registry
 
 $executablePath = Join-Path $installPath 'AcerControlService.exe'
+$startType = if ($DelayedStart) { 'delayed-auto' } else { 'auto' }
 if ($null -eq $existingService) {
     Invoke-Sc @(
         'create', $serviceName,
         'binPath=', "`"$executablePath`"",
-        'start=', 'auto',
+        'start=', $startType,
         'obj=', 'LocalSystem',
         'DisplayName=', 'Acer Control Service'
     )
@@ -158,7 +164,7 @@ else {
     Invoke-Sc @(
         'config', $serviceName,
         'binPath=', "`"$executablePath`"",
-        'start=', 'auto',
+        'start=', $startType,
         'obj=', 'LocalSystem',
         'DisplayName=', 'Acer Control Service'
     )

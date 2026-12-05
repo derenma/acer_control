@@ -44,10 +44,19 @@ The installer:
 - Copies protected binaries to `%ProgramFiles%\AcerControl`.
 - Creates a shared local API token at `%ProgramData%\AcerControl\api-token`.
 - Creates settings under `HKLM\SOFTWARE\AcerControl\Service`.
-- Registers `AcerControlService` as an automatic (not delayed) `LocalSystem` service, so saved settings are restored shortly after boot.
+- Registers `AcerControlService` as an automatic `LocalSystem` service. By default it uses fast startup (Automatic, not delayed), so saved settings are restored shortly after boot. See [Startup timing](#startup-timing).
 - Configures service restart-on-failure actions.
 - Waits up to 130 seconds for the Acer firmware interface to become ready. At startup the service itself retries every 5 seconds for about 2 minutes before reporting a degraded state.
 - Sets fan mode to Auto when no managed fan preference already exists.
+
+### Startup timing
+
+| Mode | Install command | Windows start type | Settings restored |
+|---|---|---|---|
+| Fast startup (default) | `.\scripts\Install-AcerControlService.ps1` | Automatic | Within about 20–30 seconds of boot on a typical system |
+| Delayed startup | `.\scripts\Install-AcerControlService.ps1 -DelayedStart` | Automatic (Delayed Start) | About 2 minutes after boot |
+
+Use `-DelayedStart` if fast startup is unreliable on a system, for example if the service log shows repeated firmware initialization failures at boot or the service reports a degraded state after startup. The start type is set on every install, so pass `-DelayedStart` again when reinstalling to keep delayed startup.
 
 The service listens only on `127.0.0.1:46934`. It creates no firewall rule and accepts no CORS/browser-origin requests.
 
