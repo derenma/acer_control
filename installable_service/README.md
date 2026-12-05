@@ -7,60 +7,11 @@ The repository contains two control paths:
 - `acer-control.ps1` directly accesses firmware and remains available as an elevated recovery tool.
 - `AcerControlService` runs as `LocalSystem`, persists desired settings, restores managed settings after startup/resume, and exposes an authenticated loopback API.
 
-## Build
-
-Requirements: Windows x64 and the .NET 10 SDK.
-
-Build all projects:
-
-```powershell
-.\build-all.ps1
-```
-
-Pass `-Clean` to clean the selected configuration before restoring and building:
-
-```powershell
-.\build-all.ps1 -Clean
-```
-
-Create the self-contained service package:
-
-```powershell
-.\scripts\Publish-AcerControlService.ps1
-```
-
-The publish script runs all tests and writes the executable to `artifacts\publish\AcerControlService`. This publish output must exist before installation; a normal build does not create it.
-
-## Install
-
-Run from an elevated PowerShell window:
-
-```powershell
-.\scripts\Install-AcerControlService.ps1
-```
-
-The installer:
-
-- Copies protected binaries to `%ProgramFiles%\AcerControl`.
-- Creates a shared local API token at `%ProgramData%\AcerControl\api-token`.
-- Creates settings under `HKLM\SOFTWARE\AcerControl\Service`.
-- Registers `AcerControlService` as an automatic `LocalSystem` service. By default it uses fast startup (Automatic, not delayed), so saved settings are restored shortly after boot. See [Startup timing](#startup-timing).
-- Configures service restart-on-failure actions.
-- Waits up to 130 seconds for the Acer firmware interface to become ready. At startup the service itself retries every 5 seconds for about 2 minutes before reporting a degraded state.
-- Sets fan mode to Auto when no managed fan preference already exists.
-
-### Startup timing
-
-| Mode | Install command | Windows start type | Settings restored |
-|---|---|---|---|
-| Fast startup (default) | `.\scripts\Install-AcerControlService.ps1` | Automatic | Within about 20–30 seconds of boot on a typical system |
-| Delayed startup | `.\scripts\Install-AcerControlService.ps1 -DelayedStart` | Automatic (Delayed Start) | About 2 minutes after boot |
-
-Use `-DelayedStart` if fast startup is unreliable on a system, for example if the service log shows repeated firmware initialization failures at boot or the service reports a degraded state after startup. The start type is set on every install, so pass `-DelayedStart` again when reinstalling to keep delayed startup.
+To build, install, or uninstall the service and its clients, see
+[INSTALL.md](../INSTALL.md). Requirements are listed in the
+[repository README](../README.md#requirements).
 
 The service listens only on `127.0.0.1:46934`. It creates no firewall rule and accepts no CORS/browser-origin requests.
-
-During installation, service health may briefly report `starting` with the message `Waiting for the Acer firmware interface.` Installation continues when `AcerGamingFunction` becomes available and fails if it is not ready within 60 seconds.
 
 ## Control
 
@@ -101,8 +52,9 @@ connects to `http://127.0.0.1:46934` by default. Set
 
 ### Python client
 
+After installing the client ([INSTALL.md](../INSTALL.md#python-client)):
+
 ```powershell
-py -m pip install .\clients\python
 acer-service-control status
 acer-service-control fan 50 60
 ```
@@ -126,14 +78,6 @@ See [REGISTRY.md](REGISTRY.md) for the complete key, value, type, permission, an
 On first installation, the service captures the current profile and a uniform static keyboard state. If no managed fan preference exists, the installer applies and verifies Auto mode through the service API. The service then saves Auto as the desired fan mode in the registry for restoration at startup and resume. Existing managed fan preferences retained from an earlier installation are not overwritten.
 
 The service restores managed settings at startup and resume. It does not continuously overwrite changes made in NitroSense. Direct use of `acer-control.ps1` bypasses persistence and can cause temporary drift until the next restore or `settings apply` call.
-
-## Uninstall
-
-```powershell
-.\scripts\Uninstall-AcerControlService.ps1
-```
-
-Desired registry state is retained for reinstall. Pass `-Purge` to remove it. Acer OEM services and drivers are never modified.
 
 ## Limitations
 

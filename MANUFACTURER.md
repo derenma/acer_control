@@ -46,7 +46,7 @@ Proprietary Windows components and tools are copyright Microsoft Corporation. Op
 | PowerShell | Optional shell for build, publish, install, and client scripts | 7.x supported |
 | Windows SDK and inbox utilities | Windows APIs plus `sc.exe` and `icacls.exe` used for service installation | Supplied by the installed Windows/build environment |
 
-The observed versions describe the machine used to prepare this document. Supported requirements remain those stated in [REQUIREMENTS.md](REQUIREMENTS.md).
+The observed versions describe the machine used to prepare this document. Supported requirements remain those stated in the [README](README.md#requirements).
 
 ## Project-authored work
 
